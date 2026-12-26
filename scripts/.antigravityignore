@@ -1,9 +1,0 @@
-.git/
-node_modules/
-.venv/
-__pycache__/
-assets/raw/
-assets/audio_*
-*.mp4
-*.mp3
-*.wav
