@@ -1,0 +1,20 @@
+# Medya ve büyük dosyalar
+assets/raw/
+assets/audio_diyalog/
+assets/audio_pool/
+assets/templates/*.mp4
+*.mp4
+*.mp3
+*.wav
+
+# Ortam ve gizli anahtarlar
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Sistem ve paket yöneticisi
+node_modules/
+.DS_Store
+Thumbs.db
