@@ -51,9 +51,9 @@ const syncPlayer = new SyncPlayer();
 
 const TEMPLATE_LABELS = {
   klasik_no14: ["Sol Çocuk", "Sağ Çocuk"],
-  akim_ee: ["Öndeki Kişi (Erkek)", "Arkadaki Kişi (Erkek)"],
-  akim_ek: ["Öndeki Kişi (Erkek)", "Arkadaki Kişi (Kız)"],
-  akim_kk: ["Öndeki Kişi (Kız)", "Arkadaki Kişi (Kız)"],
+  akim_ee: ["Öndeki Kişi", "Arkadaki Kişi"],
+  akim_ek: ["Öndeki Kişi", "Arkadaki Kişi"],
+  akim_kk: ["Öndeki Kişi", "Arkadaki Kişi"],
 };
 
 const state = {
