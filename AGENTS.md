@@ -15,6 +15,7 @@
   - Çocuk sesi (`kiz_01..03.mp3` / `erkek_01..03.mp3`): `6800 ms` (`06.800` sn)
 - **Ses Filtresi:** `scripts/process_audio_pool.py` ile havuz dosyalarına tek seferlik Bandpass (`highpass=f=300, lowpass=f=3400`) + `acompressor` + `loudnorm=I=-16:TP=-1.5:LRA=11` uygulandı (sunucu miksajında çift filtre uygulanmaz, yalnızca `amix` + son `loudnorm` yapılır).
 - **Canlı Backend URL (Modal.com):** `https://sinangemini--zil-bas-backend-web-app.us-east.modal.run`
+- **Canlı Frontend URL (Vercel):** `https://zil-bas-pwa.vercel.app/`
 - **Modal Volume (`zil-bas-vol`):** `/assets/template_master.mp4`, `/assets/audio_pool/`, `/models/inswapper_128.onnx`, `/models/models/buffalo_l/`.
 
 ## 3. Klasör Haritası
@@ -23,8 +24,8 @@
 - `assets/audio_pool/` — İşlenmiş rastgele ses havuzu: `cocuk_erkek/` (3), `cocuk_kiz/` (3), `ev_sahibi/` (1) — toplam 7 MP3 (Git dışı)
 - `assets/audio_pool_raw_backup/` — Ham ses yedekleri (Git dışı)
 - `scripts/` — `process_audio_pool.py` (toplu CCTV ses filtresi), `merge_template.py` (yerel referans), `extract_veo_audio.py`, `split_diyalog.py`
-- `backend_modal/` — `app.py` (T4 `/swap` + CPU FastAPI `/health`, `/audio-list`, `/audio`, `/preview`, `/render`), `face_swapper.py`, `video_mixer.py`, `requirements.txt`
-- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (`index.html`, `manifest.json`, `sw.js`, `icon.svg`, `css/style.css`, `js/config.js`, `js/api.js`, `js/sync-player.js`, `js/app.js`)
+- `backend_modal/` — `app.py` (T4 `/swap` + CPU FastAPI `/health`, `/audio-list`, `/audio`, `/preview`, `/render`, `/auth/login`, `/admin/users`), `auth_store.py`, `face_swapper.py`, `video_mixer.py`, `requirements.txt`
+- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (`index.html`, `admin.html`, `manifest.json`, `sw.js`, `icon.svg`, `css/style.css`, `js/config.js`, `js/api.js`, `js/sync-player.js`, `js/app.js`, `js/admin.js`)
 
 ## 4. Denenen Yöntemler ve Alınan Dersler (Tekrarlama!)
 - **Gemini Native TTS (`gemini-2.5-flash-preview-tts`):** Yetişkin formant yapısı nedeniyle çocuk sesleri yapay kaldı (FFmpeg pitch shift de doğal sonuç vermedi). **Elendi.**
@@ -50,3 +51,4 @@
 - [x] Frontend 2 ayrı adım kartı (fotoğraf / ses seçimi) + sonuç modalı (#result-section, ESC/kapat/sıfırla) ve kullanıcı dostu ses etiketi eklendi.
 - [x] PWA kurulumu tamamlandı (`frontend/icon.svg`, `frontend/manifest.json`, `frontend/sw.js`).
 - [x] Frontend kullanıcı giriş kapısı (`#auth-gate`), URL/localStorage oturum doğrulama ve kota göstergesi (`#user-bar` / `#quota-badge`) eklendi (`frontend/js/api.js`, `frontend/index.html`, `frontend/js/app.js`).
+- [x] Auth, kota yönetimi ve yönetici paneli (`frontend/admin.html`, `frontend/js/admin.js`) tamamlandı; canlı Vercel yayını (`https://zil-bas-pwa.vercel.app/`) aktif.

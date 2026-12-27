@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121417">
+  <title>Zil Bas — Yönetici Paneli</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <style>
+    .admin-app { max-width: 720px; }
+    .admin-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 0 18px; text-align: left;
+    }
+    .admin-header-title { display: flex; align-items: center; gap: 10px; }
+    .admin-header h1 { margin: 0; font-size: 1.35rem; color: var(--amber); }
+    .btn-inline {
+      width: auto; min-height: 38px; margin-top: 0;
+      padding: 8px 14px; font-size: 0.88rem;
+    }
+    .admin-input {
+      width: 100%; min-height: 46px; padding: 10px 12px;
+      border-radius: var(--radius); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text);
+      font-family: var(--font); font-size: 1rem;
+    }
+    .admin-input:focus { outline: 2px solid var(--amber); outline-offset: 1px; }
+    .form-row {
+      display: grid; grid-template-columns: 1fr 110px;
+      gap: 10px; margin-bottom: 6px;
+    }
+    @media (max-width: 460px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .field-label {
+      display: block; margin: 0 0 6px;
+      font-size: 0.82rem; color: var(--muted); font-weight: 600;
+    }
+    .error-text { color: var(--rec); }
+    .created-box {
+      margin-top: 14px; padding: 14px;
+      border-radius: var(--radius); border: 1px solid var(--amber);
+      background: var(--surface-2);
+    }
+    .created-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 8px; font-size: 0.92rem;
+    }
+    .created-link {
+      margin: 6px 0 10px; padding: 8px 10px;
+      border-radius: 8px; background: var(--bg);
+      font-family: var(--mono); font-size: 0.8rem; color: var(--gold);
+      word-break: break-all;
+    }
+    .list-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .summary-text { margin: 0; font-size: 0.92rem; color: var(--gold); font-weight: 600; }
+    .users-list { display: flex; flex-direction: column; gap: 12px; }
+    .user-item {
+      padding: 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .user-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 6px;
+    }
+    .user-creds { font-family: var(--mono); font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .user-pass { color: var(--muted); font-weight: 400; font-size: 0.88rem; margin-left: 8px; }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 700;
+    }
+    .badge-active { background: rgba(74, 222, 128, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); }
+    .badge-passive { background: rgba(255, 42, 42, 0.15); color: #ff6b6b; border: 1px solid rgba(255, 42, 42, 0.35); }
+    .user-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    .user-usage { color: var(--gold); font-weight: 600; }
+    .user-actions {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    @media (max-width: 560px) {
+      .user-actions { grid-template-columns: repeat(2, 1fr); }
+    }
+    .btn-sm {
+      min-height: 38px; margin-top: 0; padding: 8px 10px;
+      font-size: 0.83rem; font-weight: 600;
+    }
+    .btn-danger {
+      background: transparent; color: #ff6b6b;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+    }
+    .admin-toast {
+      position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+      padding: 10px 18px; border-radius: 999px;
+      background: var(--amber); color: #1a1205;
+      font-size: 0.9rem; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      z-index: 1100;
+    }
+    .empty-state { margin: 8px 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="app admin-app">
+    <header class="admin-header">
+      <div class="admin-header-title">
+        <svg class="icon-bell" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+        <h1>Zil Bas — Yönetici Paneli</h1>
+      </div>
+      <button type="button" id="btn-admin-logout" class="btn btn-ghost btn-inline hidden">Çıkış</button>
+    </header>
+
+    <section class="card" id="admin-login-card">
+      <h2 class="card-title">Yönetici Girişi</h2>
+      <input
+        type="password"
+        id="input-admin-key"
+        class="admin-input"
+        placeholder="Yönetici anahtarı"
+        autocomplete="current-password"
+      >
+      <p id="admin-login-error" class="status-box error-text" role="alert"></p>
+      <button type="button" id="btn-admin-login" class="btn btn-primary">Panele Gir</button>
+    </section>
+
+    <div id="admin-panel" class="hidden">
+      <section class="card">
+        <h2 class="card-title">Yeni Kullanıcı Üret</h2>
+        <div class="form-row">
+          <div>
+            <label class="field-label" for="input-note">Not / Kişi Adı</label>
+            <input
+              type="text"
+              id="input-note"
+              class="admin-input"
+              placeholder="Örn: Ahmet Abi / Aile Grubu"
+            >
+          </div>
+          <div>
+            <label class="field-label" for="input-quota">Kota</label>
+            <input
+              type="number"
+              id="input-quota"
+              class="admin-input"
+              min="1"
+              max="50"
+              value="3"
+            >
+          </div>
+        </div>
+        <button type="button" id="btn-create-user" class="btn btn-primary">Otomatik Kullanıcı &amp; Şifre Üret</button>
+
+        <div id="created-box" class="created-box hidden">
+          <div class="created-grid">
+            <div>Kullanıcı: <strong id="created-username"></strong></div>
+            <div>Şifre: <strong id="created-password"></strong></div>
+          </div>
+          <div id="created-link" class="created-link"></div>
+          <button type="button" id="btn-copy-created" class="btn btn-gold btn-sm">WhatsApp Davetini Kopyala</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="list-toolbar">
+          <p id="admin-summary" class="summary-text">Toplam: 0 kullanıcı • Kalan Hak: 0</p>
+          <button type="button" id="btn-refresh" class="btn btn-secondary btn-inline">Yenile</button>
+        </div>
+        <div id="users-list" class="users-list"></div>
+      </section>
+    </div>
+
+    <div id="admin-toast" class="admin-toast hidden" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
