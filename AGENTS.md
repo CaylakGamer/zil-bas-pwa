@@ -46,7 +46,7 @@
 - [x] Yeni `template_master.mp4` (`720x1280`, `30fps`, `10.230 sn`, Sahne 1 Dürbün + Sahne 2 Kapı Açılışı POV, `00:03.514` geçişli) oluşturuldu.
 - [x] 7 dosyalık ses havuzu (`3 kız`, `3 erkek`, `1 erkek ev sahibi`) `scripts/process_audio_pool.py` ile CCTV filtresinden geçirildi ve `3300 ms` / `6800 ms` zamanlaması çevrimdışı doğrulandı.
 - [x] `backend_modal/` (Modal Volume `zil-bas-vol`, T4 GPU `face_swapper.py`, CPU FFmpeg `video_mixer.py`, FastAPI `app.py`) canlıya alındı (`/health` ve `/audio-list` doğrulandı).
-- [ ] **SIRADAKİ ADIM:** `frontend/` (Vercel Vanilla JS PWA + 0-kota `<video>`/`<audio>` senkron önizleme ve indirme) kurulumu.- [x] `frontend/js/config.js`, `frontend/index.html`, `frontend/css/style.css` oluşturuldu (iskelet UI; sıradaki: `js/app.js`, `manifest.json`).
+
 - [x] Adım 2 tamamlandı: `frontend/js/api.js`, `frontend/js/sync-player.js` ve `frontend/js/app.js` (0-kota senkron önizleme ve MP4 indirme akışı) oluşturuldu.
 - [x] Frontend 2 ayrı adım kartı (fotoğraf / ses seçimi) + sonuç modalı (#result-section, ESC/kapat/sıfırla) ve kullanıcı dostu ses etiketi eklendi.
 - [x] PWA kurulumu tamamlandı (`frontend/icon.svg`, `frontend/manifest.json`, `frontend/sw.js`).
@@ -54,3 +54,5 @@
 - [x] Auth, kota yönetimi ve yönetici paneli (`frontend/admin.html`, `frontend/js/admin.js`) tamamlandı; canlı Vercel yayını (`https://zil-bas-pwa.vercel.app/`) aktif.
 - [x] Ön uç Akım Modu (template_id, raw_swap orijinal sesli önizleme + doğrudan MP4 indirme, mod/kalıp seçici) eklendi.
 - [x] Yılbaşı temalı saf CSS görsel makyaj (`.site-signature` dahil), Akım Modu pill kontrolleri ve yönetici paneli video/kullanıcı istatistik şeridi (`#admin-stats-grid`) tamamlandı.
+- [x] `backend_modal/face_swapper.py` güncellendi: çok-kareli referans (ilk 150 karede en iyi 8 kare ortalaması), `det_thresh=0.28`, `sim_threshold=0.18`, 10 karelik konum fallback, ROI flicker kurtarma ve teşhis sayaçları (`frames_with_2_faces`, `roi_recovered_left`, `roi_recovered_right`) eklendi.
+- [x] Frontend tek mod (`akim_ee` / `raw_swap`) olarak sadeleştirildi; mod/alt-şablon/ses seçicileri gizlendi, saf CSS çok katmanlı kar yağışı + inline SVG yılbaşı arka plan silüetleri ve ~2 dakikalık animasyonlu bekleme ekranı (ilerleme çubuğu, sayaç, dönen mesajlar, ekran kilitleme uyarısı) eklendi.
