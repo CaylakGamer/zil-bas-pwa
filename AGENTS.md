@@ -25,7 +25,7 @@
 - `assets/audio_pool_raw_backup/` — Ham ses yedekleri (Git dışı)
 - `scripts/` — `process_audio_pool.py` (toplu CCTV ses filtresi), `merge_template.py` (yerel referans), `extract_veo_audio.py`, `split_diyalog.py`
 - `backend_modal/` — `app.py` (T4 `/swap` + CPU FastAPI `/health`, `/audio-list`, `/audio`, `/preview`, `/render`, `/auth/login`, `/admin/users`), `auth_store.py`, `face_swapper.py`, `video_mixer.py`, `requirements.txt`
-- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (`index.html`, `admin.html`, `manifest.json`, `sw.js`, `icon.svg`, `css/style.css`, `js/config.js`, `js/api.js`, `js/sync-player.js`, `js/app.js`, `js/admin.js`)
+- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (`index.html`, `admin.html`, `manifest.json`, `sw.js`, `icon.svg`, `css/style.css`, `js/config.js`, `js/api.js`, `js/sync-player.js`, `js/app.js`, `js/admin.js`; Yılbaşı temalı saf CSS arayüz, Akım Modu ve yönetici istatistik şeridi)
 
 ## 4. Denenen Yöntemler ve Alınan Dersler (Tekrarlama!)
 - **Gemini Native TTS (`gemini-2.5-flash-preview-tts`):** Yetişkin formant yapısı nedeniyle çocuk sesleri yapay kaldı (FFmpeg pitch shift de doğal sonuç vermedi). **Elendi.**
@@ -52,3 +52,5 @@
 - [x] PWA kurulumu tamamlandı (`frontend/icon.svg`, `frontend/manifest.json`, `frontend/sw.js`).
 - [x] Frontend kullanıcı giriş kapısı (`#auth-gate`), URL/localStorage oturum doğrulama ve kota göstergesi (`#user-bar` / `#quota-badge`) eklendi (`frontend/js/api.js`, `frontend/index.html`, `frontend/js/app.js`).
 - [x] Auth, kota yönetimi ve yönetici paneli (`frontend/admin.html`, `frontend/js/admin.js`) tamamlandı; canlı Vercel yayını (`https://zil-bas-pwa.vercel.app/`) aktif.
+- [x] Ön uç Akım Modu (template_id, raw_swap orijinal sesli önizleme + doğrudan MP4 indirme, mod/kalıp seçici) eklendi.
+- [x] Yılbaşı temalı saf CSS görsel makyaj (`.site-signature` dahil), Akım Modu pill kontrolleri ve yönetici paneli video/kullanıcı istatistik şeridi (`#admin-stats-grid`) tamamlandı.

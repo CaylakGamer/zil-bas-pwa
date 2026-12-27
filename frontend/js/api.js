@@ -69,10 +69,19 @@ export function getPreviewUrl(previewPath) {
   return `${API_BASE_URL}${normalizedPath}`;
 }
 
-export async function requestFaceSwap(leftBlob, rightBlob, auth) {
+export function getDirectDownloadUrl(downloadPath) {
+  if (/^https?:\/\//i.test(downloadPath)) {
+    return downloadPath;
+  }
+  const normalizedPath = downloadPath.startsWith("/") ? downloadPath : `/${downloadPath}`;
+  return `${API_BASE_URL}${normalizedPath}`;
+}
+
+export async function requestFaceSwap(leftBlob, rightBlob, auth, templateId = "klasik_no14") {
   const formData = new FormData();
   formData.append("left_photo", leftBlob, "left.jpg");
   formData.append("right_photo", rightBlob, "right.jpg");
+  formData.append("template_id", templateId);
 
   const res = await fetch(`${API_BASE_URL}/swap`, {
     method: "POST",

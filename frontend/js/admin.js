@@ -19,6 +19,9 @@ const createdLink = document.getElementById("created-link");
 const btnCopyCreated = document.getElementById("btn-copy-created");
 
 const adminSummary = document.getElementById("admin-summary");
+const statTotalVideos = document.getElementById("stat-total-videos");
+const statTotalUsers = document.getElementById("stat-total-users");
+const statTotalRemaining = document.getElementById("stat-total-remaining");
 const btnRefresh = document.getElementById("btn-refresh");
 const usersList = document.getElementById("users-list");
 const adminToast = document.getElementById("admin-toast");
@@ -88,6 +91,9 @@ function resetToLogin(errorMessage = "") {
   btnAdminLogout.classList.add("hidden");
   createdBox.classList.add("hidden");
   usersList.textContent = "";
+  if (statTotalVideos) statTotalVideos.textContent = "0";
+  if (statTotalUsers) statTotalUsers.textContent = "0";
+  if (statTotalRemaining) statTotalRemaining.textContent = "0";
   loginCard.classList.remove("hidden");
   loginError.textContent = errorMessage;
 }
@@ -155,11 +161,17 @@ function normalizeUsers(data) {
 function renderUsers(users) {
   usersList.textContent = "";
 
+  const totalVideos = users.reduce((sum, u) => sum + (Number(u.used) || 0), 0);
+  const activeCount = users.filter((u) => u.active).length;
   const totalUsers = users.length;
   const totalRemaining = users.reduce(
-    (sum, u) => sum + (u.active ? Math.max(0, u.quota - u.used) : 0),
+    (sum, u) => sum + (u.active ? Math.max(0, (Number(u.quota) || 0) - (Number(u.used) || 0)) : 0),
     0
   );
+
+  if (statTotalVideos) statTotalVideos.textContent = String(totalVideos);
+  if (statTotalUsers) statTotalUsers.textContent = `${users.length} (${activeCount} aktif)`;
+  if (statTotalRemaining) statTotalRemaining.textContent = String(totalRemaining);
   adminSummary.textContent = `Toplam: ${totalUsers} kullanıcı • Toplam Kalan Hak: ${totalRemaining}`;
 
   if (!users.length) {

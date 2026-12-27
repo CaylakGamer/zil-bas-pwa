@@ -2,6 +2,7 @@ import { DEFAULT_HOST_AUDIO, MAX_IMAGE_MB } from "./config.js";
 import {
   fetchAudioList,
   getAudioUrl,
+  getDirectDownloadUrl,
   getPreviewUrl,
   loginUser,
   requestFaceSwap,
@@ -20,6 +21,17 @@ const inputPassword = document.getElementById("input-password");
 const authError = document.getElementById("auth-error");
 const btnLogin = document.getElementById("btn-login");
 
+const modeButtons = document.querySelectorAll("#mode-switcher [data-mode]");
+const akimTemplateCard = document.getElementById("akim-template-card");
+const stepAudioCard = document.getElementById("step-audio-card");
+const akimTemplateRadios = document.querySelectorAll('input[name="akim-template"]');
+const labelLeft = document.getElementById("label-left");
+const labelRight = document.getElementById("label-right");
+const uploadLabelHints = document.querySelectorAll(".upload-label small");
+const previewVideo = document.getElementById("preview-video");
+const cctvHud = document.getElementById("cctv-hud");
+const activeAudioRow = document.getElementById("active-audio-row");
+
 const inputLeft = document.getElementById("input-left");
 const inputRight = document.getElementById("input-right");
 const previewLeft = document.getElementById("preview-left");
@@ -37,6 +49,13 @@ const categoryRadios = document.querySelectorAll('input[name="child-category"]')
 
 const syncPlayer = new SyncPlayer();
 
+const TEMPLATE_LABELS = {
+  klasik_no14: ["Sol Çocuk", "Sağ Çocuk"],
+  akim_ee: ["Öndeki Kişi (Erkek)", "Arkadaki Kişi (Erkek)"],
+  akim_ek: ["Öndeki Kişi (Erkek)", "Arkadaki Kişi (Kız)"],
+  akim_kk: ["Öndeki Kişi (Kız)", "Arkadaki Kişi (Kız)"],
+};
+
 const state = {
   auth: null,
   quota: 0,
@@ -52,6 +71,10 @@ const state = {
   rightPreviewUrl: null,
   jobId: null,
   previewUrl: null,
+  mode: "klasik",
+  templateId: "klasik_no14",
+  resultMode: null,
+  downloadUrl: null,
   childCategory: "cocuk_erkek",
   audioIndex: 0,
   hostAudio: DEFAULT_HOST_AUDIO,
@@ -185,6 +208,40 @@ function getCurrentChildAudio() {
   return list[safeIdx];
 }
 
+function getSelectedAkimTemplate() {
+  const checked = document.querySelector('input[name="akim-template"]:checked');
+  return checked ? checked.value : "akim_ee";
+}
+
+function applyMode() {
+  const isAkim = state.mode === "akim";
+
+  modeButtons.forEach((btn) => {
+    const active = btn.dataset.mode === state.mode;
+    btn.classList.toggle("active", active);
+    btn.classList.toggle("btn-primary", active);
+    btn.classList.toggle("btn-secondary", !active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+
+  akimTemplateCard.classList.toggle("hidden", !isAkim);
+  stepAudioCard.classList.toggle("hidden", isAkim);
+  uploadLabelHints.forEach((el) => el.classList.toggle("hidden", isAkim));
+
+  state.templateId = isAkim ? getSelectedAkimTemplate() : "klasik_no14";
+  const labels = TEMPLATE_LABELS[state.templateId] || TEMPLATE_LABELS.klasik_no14;
+  labelLeft.textContent = labels[0];
+  labelRight.textContent = labels[1];
+}
+
+function applyResultMode(mode) {
+  const isRaw = mode === "raw_swap";
+  cctvHud.classList.toggle("hidden", isRaw);
+  btnShuffleAudio.classList.toggle("hidden", isRaw);
+  activeAudioRow.classList.toggle("hidden", isRaw);
+  previewVideo.controls = isRaw;
+}
+
 function updateActiveAudioLabel() {
   const list = getCategoryList(state.childCategory);
   const current = getCurrentChildAudio();
@@ -308,6 +365,17 @@ categoryRadios.forEach((radio) => {
   });
 });
 
+modeButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.mode = btn.dataset.mode === "akim" ? "akim" : "klasik";
+    applyMode();
+  });
+});
+
+akimTemplateRadios.forEach((radio) => {
+  radio.addEventListener("change", applyMode);
+});
+
 btnLogin.addEventListener("click", handleManualLogin);
 [inputUsername, inputPassword].forEach((el) => {
   el.addEventListener("keydown", (e) => {
@@ -349,23 +417,37 @@ btnGenerate.addEventListener("click", async () => {
       compressImageIfNeeded(state.rightFile),
     ]);
 
-    const data = await requestFaceSwap(leftBlob, rightBlob, state.auth);
+    const data = await requestFaceSwap(leftBlob, rightBlob, state.auth, state.templateId);
     state.jobId = data.job_id;
     state.previewUrl = data.preview_url;
+    state.resultMode = data.mode === "raw_swap" ? "raw_swap" : "cctv_mix";
+    state.downloadUrl = data.download_url || null;
     state.childCategory = getSelectedCategory();
 
     if (typeof data.remaining === "number" && typeof data.quota === "number") {
       updateQuotaDisplay(state.auth.username, data.remaining, data.quota, false);
     }
 
-    const list = getCategoryList(state.childCategory);
-    state.audioIndex = list.length ? Math.floor(Math.random() * list.length) : 0;
+    applyResultMode(state.resultMode);
 
-    syncPlayer.loadVideo(getPreviewUrl(state.previewUrl));
-    applyCurrentTracks();
+    if (state.resultMode === "raw_swap") {
+      syncPlayer.stop();
+      previewVideo.muted = false;
+      previewVideo.src = getPreviewUrl(state.previewUrl);
+      previewVideo.load();
 
-    openModal();
-    setStatus("Önizleme hazır! Videoyu oynatabilir veya 0 kotayla sesi değiştirebilirsiniz.");
+      openModal();
+      setStatus("Önizleme hazır! Videoyu oynatabilir veya indirebilirsiniz.");
+    } else {
+      const list = getCategoryList(state.childCategory);
+      state.audioIndex = list.length ? Math.floor(Math.random() * list.length) : 0;
+
+      syncPlayer.loadVideo(getPreviewUrl(state.previewUrl));
+      applyCurrentTracks();
+
+      openModal();
+      setStatus("Önizleme hazır! Videoyu oynatabilir veya 0 kotayla sesi değiştirebilirsiniz.");
+    }
   } catch (err) {
     setStatus(err.message || "Video oluşturulurken bir hata oluştu.");
   } finally {
@@ -375,6 +457,18 @@ btnGenerate.addEventListener("click", async () => {
 
 btnPlay.addEventListener("click", async () => {
   if (!state.jobId) return;
+  if (state.resultMode === "raw_swap") {
+    try {
+      if (previewVideo.paused || previewVideo.ended) {
+        await previewVideo.play();
+      } else {
+        previewVideo.pause();
+      }
+    } catch {
+      setStatus("Video oynatılamadı. Lütfen tekrar deneyin.");
+    }
+    return;
+  }
   try {
     await syncPlayer.playFromStart();
   } catch {
@@ -402,6 +496,21 @@ btnShuffleAudio.addEventListener("click", async () => {
 
 btnDownload.addEventListener("click", async () => {
   if (!state.jobId) return;
+  if (state.resultMode === "raw_swap") {
+    if (!state.downloadUrl) {
+      setStatus("İndirme bağlantısı bulunamadı.");
+      return;
+    }
+    previewVideo.pause();
+    const link = document.createElement("a");
+    link.href = getDirectDownloadUrl(state.downloadUrl);
+    link.download = "zil_bas_akim.mp4";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setStatus("Video indirildi (zil_bas_akim.mp4).");
+    return;
+  }
   if (!state.auth) {
     lockAuthGate("Lütfen önce giriş yapın.");
     return;
@@ -465,8 +574,11 @@ btnReset.addEventListener("click", () => {
 
   state.jobId = null;
   state.previewUrl = null;
+  state.resultMode = null;
+  state.downloadUrl = null;
   state.leftFile = null;
   state.rightFile = null;
+  applyResultMode("cctv_mix");
 
   if (state.leftPreviewUrl) {
     URL.revokeObjectURL(state.leftPreviewUrl);
@@ -486,5 +598,6 @@ btnReset.addEventListener("click", () => {
   setStatus(state.auth && state.remaining <= 0 ? "Video üretim hakkınız doldu." : "");
 });
 
+applyMode();
 initAuth();
 initAudioPool();
