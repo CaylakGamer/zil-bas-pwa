@@ -57,4 +57,7 @@
 - [x] `backend_modal/face_swapper.py` güncellendi: çok-kareli referans (ilk 150 karede en iyi 8 kare ortalaması), `det_thresh=0.28`, `sim_threshold=0.18`, 10 karelik konum fallback, ROI flicker kurtarma ve teşhis sayaçları (`frames_with_2_faces`, `roi_recovered_left`, `roi_recovered_right`) eklendi.
 - [x] Frontend tek mod (`akim_ee` / `raw_swap`) olarak sadeleştirildi; mod/alt-şablon/ses seçicileri gizlendi, saf CSS çok katmanlı kar yağışı + inline SVG yılbaşı arka plan silüetleri ve ~2 dakikalık animasyonlu bekleme ekranı (ilerleme çubuğu, sayaç, dönen mesajlar, ekran kilitleme uyarısı) eklendi.
  [x] template_akim_ek.mp4 şablonlu içeriklerde ön yüzdeki erkek modele saç geldiğinde yüzün tanınmasını engellediği için standart template_akim_cocuk.mp4 şablonu kullanılacak şekilde akım bölümü güncellendi tek seçeneğe indirildi.
-  [x] arayüzde görsel iyileştirmelerle kar efekti ayarlandı bekleem satırı güncellendir
+  [x] arayüzde görsel iyileştirmelerle kar efekti ayarlandı bekleem satırı güncellendi.
+  - [x] `backend_modal/face_swapper.py` güncellendi: çok-kareli referans (ilk 150 karede en iyi 8 kare ortalaması), `det_thresh=0.28`, `sim_threshold=0.18`, 10 karelik konum fallback, ROI flicker kurtarma ve teşhis sayaçları eklendi.
+- [x] Frontend tek mod (`akim_ee` / `raw_swap`) olarak sadeleştirildi; "Videoyu Oluştur" tetikleme hatası giderildi, fotoğraf etiketleri ("Öndeki Kişi" / "Arkadaki Kişi") temizlendi, üst başlık parlak pill stiline alındı ve ~2 dakikalık animasyonlu yılbaşı bekleme ekranı eklendi.
+- [x] `admin.html` / `admin.js` 3'lü toplu istatistik şeridi (`#admin-stats-grid`) tüm kullanıcı işlemlerinde anlık güncellenecek şekilde düzeltildi.

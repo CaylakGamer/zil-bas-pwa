@@ -20,3 +20,4 @@
 ## Görev Günlüğü
 - **Görev 1 (Tamamlandı):** `scripts/merge_template.py` CCTV HUD ve `00:04.346` ses kesimi doğrulandı.
 - **Görev 2 (Aktif):** Kök MD/ignore dosyaları, ilk `git push` ve `scripts/generate_voices.py` ile gerçekçi çocuk/ev sahibi ses üretimi.
+- **PWA Kurulumu (Tamamlandı):** `frontend/icon.svg`, `frontend/manifest.json` ve `frontend/sw.js` (Network-First) oluşturuldu.
