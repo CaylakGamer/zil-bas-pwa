@@ -46,3 +46,4 @@
 - [x] 7 dosyalık ses havuzu (`3 kız`, `3 erkek`, `1 erkek ev sahibi`) `scripts/process_audio_pool.py` ile CCTV filtresinden geçirildi ve `3300 ms` / `6800 ms` zamanlaması çevrimdışı doğrulandı.
 - [x] `backend_modal/` (Modal Volume `zil-bas-vol`, T4 GPU `face_swapper.py`, CPU FFmpeg `video_mixer.py`, FastAPI `app.py`) canlıya alındı (`/health` ve `/audio-list` doğrulandı).
 - [ ] **SIRADAKİ ADIM:** `frontend/` (Vercel Vanilla JS PWA + 0-kota `<video>`/`<audio>` senkron önizleme ve indirme) kurulumu.- [x] `frontend/js/config.js`, `frontend/index.html`, `frontend/css/style.css` oluşturuldu (iskelet UI; sıradaki: `js/app.js`, `manifest.json`).
+- [x] Adım 2 tamamlandı: `frontend/js/api.js`, `frontend/js/sync-player.js` ve `frontend/js/app.js` (0-kota senkron önizleme ve MP4 indirme akışı) oluşturuldu.
