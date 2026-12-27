@@ -20,6 +20,7 @@ const btnShuffleAudio = document.getElementById("btn-shuffle-audio");
 const activeAudioLabel = document.getElementById("active-audio-label");
 const btnDownload = document.getElementById("btn-download");
 const btnReset = document.getElementById("btn-reset");
+const btnCloseModal = document.getElementById("btn-close-modal");
 const categoryRadios = document.querySelectorAll('input[name="child-category"]');
 
 const syncPlayer = new SyncPlayer();
@@ -69,7 +70,9 @@ function updateActiveAudioLabel() {
     activeAudioLabel.textContent = "—";
     return;
   }
-  activeAudioLabel.textContent = `${current} (${state.audioIndex + 1}/${list.length})`;
+  const name = state.childCategory === "cocuk_kiz" ? "Kız Çocuk" : "Erkek Çocuk";
+  const idx = ((state.audioIndex % list.length) + list.length) % list.length;
+  activeAudioLabel.textContent = `Seçili Ses: ${name} (${idx + 1} / ${list.length})`;
 }
 
 function applyCurrentTracks() {
@@ -210,9 +213,8 @@ btnGenerate.addEventListener("click", async () => {
     syncPlayer.loadVideo(getPreviewUrl(state.previewUrl));
     applyCurrentTracks();
 
-    resultSection.classList.remove("hidden");
+    openModal();
     setStatus("Önizleme hazır! Videoyu oynatabilir veya 0 kotayla sesi değiştirebilirsiniz.");
-    resultSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (err) {
     setStatus(err.message || "Video oluşturulurken bir hata oluştu.");
   } finally {
@@ -284,8 +286,24 @@ btnDownload.addEventListener("click", async () => {
   }
 });
 
-btnReset.addEventListener("click", () => {
+function openModal() {
+  resultSection.classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+
+function closeModal() {
   syncPlayer.stop();
+  resultSection.classList.add("hidden");
+  document.body.classList.remove("modal-open");
+}
+
+btnCloseModal.addEventListener("click", closeModal);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !resultSection.classList.contains("hidden")) closeModal();
+});
+
+btnReset.addEventListener("click", () => {
+  closeModal();
   syncPlayer.videoEl.removeAttribute("src");
   syncPlayer.videoEl.load();
 
@@ -309,7 +327,6 @@ btnReset.addEventListener("click", () => {
   previewRight.removeAttribute("src");
 
   activeAudioLabel.textContent = "—";
-  resultSection.classList.add("hidden");
   setStatus("");
 });
 
