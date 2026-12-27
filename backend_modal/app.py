@@ -39,6 +39,7 @@ cpu_image = (
     .pip_install("fastapi[standard]", "python-multipart")
     .add_local_file("backend_modal/video_mixer.py", "/root/video_mixer.py")
     .add_local_file("backend_modal/auth_store.py", "/root/auth_store.py")
+    .add_local_file("backend_modal/templates_config.py", "/root/templates_config.py")
 )
 
 
@@ -48,17 +49,26 @@ cpu_image = (
     timeout=300,
     volumes={VOLUME_MOUNT: vol},
 )
-def run_face_swap_job(job_id: str, left_img_bytes: bytes, right_img_bytes: bytes) -> dict:
+def run_face_swap_job(
+    job_id: str,
+    left_img_bytes: bytes,
+    right_img_bytes: bytes,
+    template_filename: str = "template_master.mp4",
+) -> dict:
     from face_swapper import ChildFaceSwapper
 
-    template_path = f"{VOLUME_MOUNT}/assets/template_master.mp4"
+    vol.reload()
+    template_path = Path(VOLUME_MOUNT) / "assets" / Path(template_filename).name
+    if not template_path.exists():
+        raise FileNotFoundError(f"Sablon bulunamadi: {template_path.name}")
+
     job_dir = Path(VOLUME_MOUNT) / "jobs" / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
     out_path = job_dir / "swapped.mp4"
 
     swapper = ChildFaceSwapper(models_dir=f"{VOLUME_MOUNT}/models")
     stats = swapper.swap_video(
-        template_path=template_path,
+        template_path=str(template_path),
         left_img_bytes=left_img_bytes,
         right_img_bytes=right_img_bytes,
         output_path=str(out_path),
@@ -88,6 +98,7 @@ def web_app():
         update_user,
         verify_user,
     )
+    from templates_config import get_template, list_public_templates
     from video_mixer import mix_final_video
 
     api = FastAPI(title="Zil Bas PWA Backend")
@@ -126,6 +137,10 @@ def web_app():
     @api.get("/health")
     def health():
         return {"status": "ok"}
+
+    @api.get("/templates")
+    def templates_list():
+        return {"templates": list_public_templates()}
 
     @api.post("/auth/login")
     def auth_login(
@@ -213,6 +228,7 @@ def web_app():
     async def swap_endpoint(
         left_photo: UploadFile = File(...),
         right_photo: UploadFile = File(...),
+        template_id: str = Form("klasik_no14"),
         x_username: str | None = Header(default=None),
         x_password: str | None = Header(default=None),
     ):
@@ -220,14 +236,23 @@ def web_app():
         if int(user["used"]) >= int(user["quota"]):
             raise HTTPException(403, "Video uretim hakkiniz doldu.")
 
+        tpl = get_template(template_id)
+        if not tpl:
+            raise HTTPException(400, "Gecersiz sablon secimi.")
+
         left_bytes = await left_photo.read()
         right_bytes = await right_photo.read()
         if not left_bytes or not right_bytes:
-            raise HTTPException(400, "Iki cocuk fotografi da zorunludur.")
+            raise HTTPException(400, "Iki fotograf da zorunludur.")
 
         job_id = uuid.uuid4().hex[:12]
         try:
-            stats = run_face_swap_job.remote(job_id, left_bytes, right_bytes)
+            stats = run_face_swap_job.remote(
+                job_id,
+                left_bytes,
+                right_bytes,
+                tpl["file"],
+            )
         except Exception as exc:
             raise HTTPException(422, f"Face Swap hatasi: {exc}")
 
@@ -238,7 +263,10 @@ def web_app():
 
         return {
             "job_id": job_id,
+            "template_id": tpl["id"],
+            "mode": tpl["mode"],
             "preview_url": f"/preview/{job_id}",
+            "download_url": f"/preview/{job_id}?download=1" if tpl["mode"] == "raw_swap" else None,
             "stats": stats,
             "quota": updated["quota"],
             "used": updated["used"],
@@ -246,11 +274,17 @@ def web_app():
         }
 
     @api.get("/preview/{job_id}")
-    def preview_video(job_id: str):
+    def preview_video(job_id: str, download: bool = False):
         vol.reload()
         video_path = Path(VOLUME_MOUNT) / "jobs" / Path(job_id).name / "swapped.mp4"
         if not video_path.exists():
             raise HTTPException(404, "Onizleme videosu bulunamadi.")
+        if download:
+            return FileResponse(
+                video_path,
+                media_type="video/mp4",
+                filename="zil_bas_akim.mp4",
+            )
         return FileResponse(video_path, media_type="video/mp4")
 
     @api.post("/render")
