@@ -3,10 +3,22 @@ import {
   fetchAudioList,
   getAudioUrl,
   getPreviewUrl,
+  loginUser,
   requestFaceSwap,
   requestFinalRender,
 } from "./api.js";
 import { SyncPlayer } from "./sync-player.js";
+
+const AUTH_STORAGE_KEY = "zil_bas_auth";
+
+const userBar = document.getElementById("user-bar");
+const quotaBadge = document.getElementById("quota-badge");
+const btnLogout = document.getElementById("btn-logout");
+const authGate = document.getElementById("auth-gate");
+const inputUsername = document.getElementById("input-username");
+const inputPassword = document.getElementById("input-password");
+const authError = document.getElementById("auth-error");
+const btnLogin = document.getElementById("btn-login");
 
 const inputLeft = document.getElementById("input-left");
 const inputRight = document.getElementById("input-right");
@@ -26,6 +38,9 @@ const categoryRadios = document.querySelectorAll('input[name="child-category"]')
 const syncPlayer = new SyncPlayer();
 
 const state = {
+  auth: null,
+  quota: 0,
+  remaining: 0,
   audioPool: {
     ev_sahibi: [DEFAULT_HOST_AUDIO],
     cocuk_erkek: [],
@@ -41,6 +56,113 @@ const state = {
   audioIndex: 0,
   hostAudio: DEFAULT_HOST_AUDIO,
 };
+
+function syncBodyModalClass() {
+  const anyOpen =
+    !authGate.classList.contains("hidden") ||
+    !resultSection.classList.contains("hidden");
+  document.body.classList.toggle("modal-open", anyOpen);
+}
+
+function updateQuotaDisplay(username, remaining, quota, updateStatusOnZero = false) {
+  state.remaining = remaining;
+  state.quota = quota;
+  quotaBadge.textContent = `${username} • Kalan Hak: ${remaining} / ${quota}`;
+  if (remaining <= 0) {
+    btnGenerate.disabled = true;
+    if (updateStatusOnZero) {
+      setStatus("Video üretim hakkınız doldu.");
+    }
+  } else {
+    btnGenerate.disabled = false;
+    if (statusBox.textContent === "Video üretim hakkınız doldu.") {
+      setStatus("");
+    }
+  }
+}
+
+async function authenticateAndUnlock(username, password) {
+  const info = await loginUser(username, password);
+  const resolvedUser = info.username || username;
+  state.auth = { username: resolvedUser, password };
+  localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(state.auth));
+
+  authError.textContent = "";
+  authGate.classList.add("hidden");
+  userBar.classList.remove("hidden");
+  syncBodyModalClass();
+
+  updateQuotaDisplay(resolvedUser, info.remaining, info.quota, true);
+}
+
+function lockAuthGate(errorMessage = "") {
+  localStorage.removeItem(AUTH_STORAGE_KEY);
+  state.auth = null;
+  state.quota = 0;
+  state.remaining = 0;
+  userBar.classList.add("hidden");
+  authGate.classList.remove("hidden");
+  authError.textContent = errorMessage;
+  syncBodyModalClass();
+}
+
+async function initAuth() {
+  syncBodyModalClass();
+  const params = new URLSearchParams(window.location.search);
+  const urlUser = (params.get("u") || "").trim();
+  const urlPass = (params.get("p") || "").trim();
+
+  if (params.has("u") || params.has("p")) {
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+
+  if (urlUser && urlPass) {
+    try {
+      await authenticateAndUnlock(urlUser, urlPass);
+    } catch (err) {
+      lockAuthGate(err.message || "Giriş doğrulanamadı.");
+    }
+    return;
+  }
+
+  const rawSaved = localStorage.getItem(AUTH_STORAGE_KEY);
+  if (!rawSaved) {
+    lockAuthGate("");
+    return;
+  }
+
+  try {
+    const parsed = JSON.parse(rawSaved);
+    if (!parsed || !parsed.username || !parsed.password) {
+      lockAuthGate("Oturum bilgisi geçersiz. Lütfen tekrar giriş yapın.");
+      return;
+    }
+    await authenticateAndUnlock(String(parsed.username).trim(), String(parsed.password).trim());
+  } catch (err) {
+    lockAuthGate(err.message || "Oturum doğrulanamadı. Lütfen tekrar giriş yapın.");
+  }
+}
+
+async function handleManualLogin() {
+  const username = inputUsername.value.trim();
+  const password = inputPassword.value.trim();
+  if (!username || !password) {
+    authError.textContent = "Lütfen kullanıcı adı ve şifre girin.";
+    return;
+  }
+
+  btnLogin.disabled = true;
+  authError.textContent = "";
+
+  try {
+    await authenticateAndUnlock(username, password);
+    inputPassword.value = "";
+  } catch (err) {
+    lockAuthGate(err.message || "Kullanıcı adı veya şifre hatalı.");
+  } finally {
+    btnLogin.disabled = false;
+  }
+}
 
 function setStatus(message) {
   statusBox.textContent = message;
@@ -186,7 +308,32 @@ categoryRadios.forEach((radio) => {
   });
 });
 
+btnLogin.addEventListener("click", handleManualLogin);
+[inputUsername, inputPassword].forEach((el) => {
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleManualLogin();
+    }
+  });
+});
+
+btnLogout.addEventListener("click", () => {
+  closeModal();
+  setStatus("");
+  lockAuthGate("");
+});
+
 btnGenerate.addEventListener("click", async () => {
+  if (!state.auth) {
+    lockAuthGate("Lütfen önce giriş yapın.");
+    return;
+  }
+  if (state.remaining <= 0) {
+    btnGenerate.disabled = true;
+    setStatus("Video üretim hakkınız doldu.");
+    return;
+  }
   if (!state.leftFile || !state.rightFile) {
     setStatus("Lütfen sol ve sağ çocuk için birer fotoğraf seçin.");
     return;
@@ -202,10 +349,14 @@ btnGenerate.addEventListener("click", async () => {
       compressImageIfNeeded(state.rightFile),
     ]);
 
-    const data = await requestFaceSwap(leftBlob, rightBlob);
+    const data = await requestFaceSwap(leftBlob, rightBlob, state.auth);
     state.jobId = data.job_id;
     state.previewUrl = data.preview_url;
     state.childCategory = getSelectedCategory();
+
+    if (typeof data.remaining === "number" && typeof data.quota === "number") {
+      updateQuotaDisplay(state.auth.username, data.remaining, data.quota, false);
+    }
 
     const list = getCategoryList(state.childCategory);
     state.audioIndex = list.length ? Math.floor(Math.random() * list.length) : 0;
@@ -218,7 +369,7 @@ btnGenerate.addEventListener("click", async () => {
   } catch (err) {
     setStatus(err.message || "Video oluşturulurken bir hata oluştu.");
   } finally {
-    btnGenerate.disabled = false;
+    btnGenerate.disabled = !state.auth || state.remaining <= 0;
   }
 });
 
@@ -251,6 +402,10 @@ btnShuffleAudio.addEventListener("click", async () => {
 
 btnDownload.addEventListener("click", async () => {
   if (!state.jobId) return;
+  if (!state.auth) {
+    lockAuthGate("Lütfen önce giriş yapın.");
+    return;
+  }
   const childAudio = getCurrentChildAudio();
   if (!childAudio) {
     setStatus("İndirme için geçerli bir çocuk sesi seçilemedi.");
@@ -267,6 +422,7 @@ btnDownload.addEventListener("click", async () => {
       childCategory: state.childCategory,
       childAudio,
       hostAudio: state.hostAudio,
+      auth: state.auth,
     });
 
     const blobUrl = URL.createObjectURL(mp4Blob);
@@ -288,13 +444,13 @@ btnDownload.addEventListener("click", async () => {
 
 function openModal() {
   resultSection.classList.remove("hidden");
-  document.body.classList.add("modal-open");
+  syncBodyModalClass();
 }
 
 function closeModal() {
   syncPlayer.stop();
   resultSection.classList.add("hidden");
-  document.body.classList.remove("modal-open");
+  syncBodyModalClass();
 }
 
 btnCloseModal.addEventListener("click", closeModal);
@@ -327,7 +483,8 @@ btnReset.addEventListener("click", () => {
   previewRight.removeAttribute("src");
 
   activeAudioLabel.textContent = "—";
-  setStatus("");
+  setStatus(state.auth && state.remaining <= 0 ? "Video üretim hakkınız doldu." : "");
 });
 
+initAuth();
 initAudioPool();

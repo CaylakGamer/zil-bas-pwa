@@ -49,3 +49,4 @@
 - [x] Adım 2 tamamlandı: `frontend/js/api.js`, `frontend/js/sync-player.js` ve `frontend/js/app.js` (0-kota senkron önizleme ve MP4 indirme akışı) oluşturuldu.
 - [x] Frontend 2 ayrı adım kartı (fotoğraf / ses seçimi) + sonuç modalı (#result-section, ESC/kapat/sıfırla) ve kullanıcı dostu ses etiketi eklendi.
 - [x] PWA kurulumu tamamlandı (`frontend/icon.svg`, `frontend/manifest.json`, `frontend/sw.js`).
+- [x] Frontend kullanıcı giriş kapısı (`#auth-gate`), URL/localStorage oturum doğrulama ve kota göstergesi (`#user-bar` / `#quota-badge`) eklendi (`frontend/js/api.js`, `frontend/index.html`, `frontend/js/app.js`).

@@ -2,22 +2,49 @@ import { API_BASE_URL } from "./config.js";
 
 async function extractErrorMessage(res, fallbackMsg) {
   try {
-    const data = await res.json();
-    if (data && typeof data.detail === "string") {
-      return data.detail;
-    }
-    if (data && Array.isArray(data.detail)) {
-      return data.detail.map((item) => item.msg || JSON.stringify(item)).join(", ");
+    const raw = await res.text();
+    if (raw) {
+      try {
+        const data = JSON.parse(raw);
+        if (data && typeof data.detail === "string") {
+          return data.detail;
+        }
+        if (data && Array.isArray(data.detail)) {
+          return data.detail.map((item) => item.msg || JSON.stringify(item)).join(", ");
+        }
+      } catch {
+        return raw;
+      }
     }
   } catch {
-    try {
-      const text = await res.text();
-      if (text) return text;
-    } catch {
-      // ignore
-    }
+    // ignore
   }
   return `${fallbackMsg} (HTTP ${res.status})`;
+}
+
+function buildAuthHeaders(auth) {
+  if (!auth) return {};
+  const username = String(auth.username ?? "");
+  const password = String(auth.password ?? "");
+  if (/[^\x00-\xFF]/.test(username) || /[^\x00-\xFF]/.test(password)) {
+    throw new Error("Kullanıcı adı veya şifre hatalı.");
+  }
+  return {
+    "X-Username": username,
+    "X-Password": password,
+  };
+}
+
+export async function loginUser(username, password) {
+  const headers = buildAuthHeaders({ username, password });
+  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: "POST",
+    headers,
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, "Giriş başarısız oldu"));
+  }
+  return res.json();
 }
 
 export async function fetchAudioList() {
@@ -42,13 +69,14 @@ export function getPreviewUrl(previewPath) {
   return `${API_BASE_URL}${normalizedPath}`;
 }
 
-export async function requestFaceSwap(leftBlob, rightBlob) {
+export async function requestFaceSwap(leftBlob, rightBlob, auth) {
   const formData = new FormData();
   formData.append("left_photo", leftBlob, "left.jpg");
   formData.append("right_photo", rightBlob, "right.jpg");
 
   const res = await fetch(`${API_BASE_URL}/swap`, {
     method: "POST",
+    headers: buildAuthHeaders(auth),
     body: formData,
   });
 
@@ -59,7 +87,7 @@ export async function requestFaceSwap(leftBlob, rightBlob) {
   return res.json();
 }
 
-export async function requestFinalRender({ jobId, childCategory, childAudio, hostAudio }) {
+export async function requestFinalRender({ jobId, childCategory, childAudio, hostAudio, auth }) {
   const formData = new FormData();
   formData.append("job_id", jobId);
   formData.append("child_category", childCategory);
@@ -68,6 +96,7 @@ export async function requestFinalRender({ jobId, childCategory, childAudio, hos
 
   const res = await fetch(`${API_BASE_URL}/render`, {
     method: "POST",
+    headers: buildAuthHeaders(auth),
     body: formData,
   });
 
