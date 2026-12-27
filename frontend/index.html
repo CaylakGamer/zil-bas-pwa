@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121417">
+  <title>Zil Bas — No: 14</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <svg class="icon-bell" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+      <h1>Zil Bas — No: 14</h1>
+      <p class="subtitle">Yılbaşı Kapı Dürbünü Şakası</p>
+    </header>
+
+    <section class="card" id="step-1">
+      <h2 class="card-title">Adım 1 · Fotoğraf &amp; Ses</h2>
+
+      <div class="upload-grid">
+        <label class="upload-box" for="input-left">
+          <span class="upload-label">Sol Çocuk<small>Lacivert Bere/Mont</small></span>
+          <img id="preview-left" class="preview-img" alt="Sol çocuk önizleme">
+          <span class="upload-plus">+</span>
+          <input type="file" id="input-left" accept="image/*">
+        </label>
+        <label class="upload-box" for="input-right">
+          <span class="upload-label">Sağ Çocuk<small>Bej Bere/Mont</small></span>
+          <img id="preview-right" class="preview-img" alt="Sağ çocuk önizleme">
+          <span class="upload-plus">+</span>
+          <input type="file" id="input-right" accept="image/*">
+        </label>
+      </div>
+
+      <div class="toggle-group" role="radiogroup" aria-label="Çocuk sesi kategorisi">
+        <label class="toggle">
+          <input type="radio" name="child-category" value="cocuk_erkek" checked>
+          <span>Erkek Çocuk Sesi</span>
+        </label>
+        <label class="toggle">
+          <input type="radio" name="child-category" value="cocuk_kiz">
+          <span>Kız Çocuk Sesi</span>
+        </label>
+      </div>
+
+      <button type="button" id="btn-generate" class="btn btn-primary">Videoyu Oluştur</button>
+      <p id="status-box" class="status-box" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="card hidden" id="result-section">
+      <h2 class="card-title">Adım 2 · Önizleme &amp; İndirme</h2>
+
+      <div class="video-stage">
+        <video id="preview-video" playsinline preload="auto"></video>
+        <div id="cctv-hud" class="hidden">
+          <div class="hud-top">
+            <span>CAM-01 [DURBUN]</span>
+            <span class="rec"><i class="rec-dot"></i>REC</span>
+          </div>
+          <div class="hud-bottom">
+            <span>KAT 3 - NO 14</span>
+            <span id="hud-clock">2026-12-31 23:59:48</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btn-play" class="btn btn-primary">Oynat / Baştan İzle</button>
+        <button type="button" id="btn-shuffle-audio" class="btn btn-secondary">Sesi Değiştir — 0 Kota</button>
+        <p class="audio-label">Aktif replik: <span id="active-audio-label">—</span></p>
+        <button type="button" id="btn-download" class="btn btn-gold">Final Videoyu İndir (MP4)</button>
+        <button type="button" id="btn-reset" class="btn btn-ghost">Yeni Fotoğraf Seç</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
