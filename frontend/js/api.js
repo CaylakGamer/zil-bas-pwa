@@ -77,3 +77,9 @@ export async function requestFinalRender({ jobId, childCategory, childAudio, hos
 
   return res.blob();
 }
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}

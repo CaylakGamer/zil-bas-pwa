@@ -24,7 +24,7 @@
 - `assets/audio_pool_raw_backup/` — Ham ses yedekleri (Git dışı)
 - `scripts/` — `process_audio_pool.py` (toplu CCTV ses filtresi), `merge_template.py` (yerel referans), `extract_veo_audio.py`, `split_diyalog.py`
 - `backend_modal/` — `app.py` (T4 `/swap` + CPU FastAPI `/health`, `/audio-list`, `/audio`, `/preview`, `/render`), `face_swapper.py`, `video_mixer.py`, `requirements.txt`
-- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (Sıradaki)
+- `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (`index.html`, `manifest.json`, `sw.js`, `icon.svg`, `css/style.css`, `js/config.js`, `js/api.js`, `js/sync-player.js`, `js/app.js`)
 
 ## 4. Denenen Yöntemler ve Alınan Dersler (Tekrarlama!)
 - **Gemini Native TTS (`gemini-2.5-flash-preview-tts`):** Yetişkin formant yapısı nedeniyle çocuk sesleri yapay kaldı (FFmpeg pitch shift de doğal sonuç vermedi). **Elendi.**
@@ -48,3 +48,4 @@
 - [ ] **SIRADAKİ ADIM:** `frontend/` (Vercel Vanilla JS PWA + 0-kota `<video>`/`<audio>` senkron önizleme ve indirme) kurulumu.- [x] `frontend/js/config.js`, `frontend/index.html`, `frontend/css/style.css` oluşturuldu (iskelet UI; sıradaki: `js/app.js`, `manifest.json`).
 - [x] Adım 2 tamamlandı: `frontend/js/api.js`, `frontend/js/sync-player.js` ve `frontend/js/app.js` (0-kota senkron önizleme ve MP4 indirme akışı) oluşturuldu.
 - [x] Frontend 2 ayrı adım kartı (fotoğraf / ses seçimi) + sonuç modalı (#result-section, ESC/kapat/sıfırla) ve kullanıcı dostu ses etiketi eklendi.
+- [x] PWA kurulumu tamamlandı (`frontend/icon.svg`, `frontend/manifest.json`, `frontend/sw.js`).
