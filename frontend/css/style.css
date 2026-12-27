@@ -429,3 +429,39 @@ body.modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .snow-layer, .bg-sleigh, .ls-tree, .ls-santa, .lf, .loading-warn { animation: none !important; }
 }
+
+/* Yönetici istatistik şeridi */
+#admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+#admin-stats-grid .stat-card {
+  margin-bottom: 0;
+  padding: 12px 8px;
+  text-align: center;
+  min-width: 0;
+}
+#admin-stats-grid .stat-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#admin-stats-grid .stat-value {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--gold);
+}
+@media (max-width: 420px) {
+  #admin-stats-grid { gap: 6px; }
+  #admin-stats-grid .stat-card { padding: 10px 4px; }
+  #admin-stats-grid .stat-label { font-size: 0.66rem; }
+  #admin-stats-grid .stat-value { font-size: 1rem; }
+}

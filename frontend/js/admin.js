@@ -92,8 +92,7 @@ function resetToLogin(errorMessage = "") {
   createdBox.classList.add("hidden");
   usersList.textContent = "";
   if (statTotalVideos) statTotalVideos.textContent = "0";
-  if (statTotalUsers) statTotalUsers.textContent = "0";
-  if (statTotalRemaining) statTotalRemaining.textContent = "0";
+  updateStats([]);
   loginCard.classList.remove("hidden");
   loginError.textContent = errorMessage;
 }
@@ -158,21 +157,26 @@ function normalizeUsers(data) {
   });
 }
 
-function renderUsers(users) {
-  usersList.textContent = "";
-
+function updateStats(users) {
   const totalVideos = users.reduce((sum, u) => sum + (Number(u.used) || 0), 0);
   const activeCount = users.filter((u) => u.active).length;
   const totalUsers = users.length;
   const totalRemaining = users.reduce(
-    (sum, u) => sum + (u.active ? Math.max(0, (Number(u.quota) || 0) - (Number(u.used) || 0)) : 0),
+    (sum, u) => sum + Math.max(0, (Number(u.quota) || 0) - (Number(u.used) || 0)),
     0
   );
 
   if (statTotalVideos) statTotalVideos.textContent = String(totalVideos);
-  if (statTotalUsers) statTotalUsers.textContent = `${users.length} (${activeCount} aktif)`;
+  if (statTotalUsers) statTotalUsers.textContent = `${activeCount} / ${totalUsers}`;
   if (statTotalRemaining) statTotalRemaining.textContent = String(totalRemaining);
-  adminSummary.textContent = `Toplam: ${totalUsers} kullanıcı • Toplam Kalan Hak: ${totalRemaining}`;
+  if (adminSummary) {
+    adminSummary.textContent = `Toplam: ${totalUsers} kullanıcı • Toplam Kalan Hak: ${totalRemaining}`;
+  }
+}
+
+function renderUsers(users) {
+  usersList.textContent = "";
+  updateStats(users);
 
   if (!users.length) {
     const empty = document.createElement("p");

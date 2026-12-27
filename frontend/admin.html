@@ -103,43 +103,6 @@
       z-index: 1100;
     }
     .empty-state { margin: 8px 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .stat-card {
-      margin-bottom: 0;
-      padding: 12px 10px;
-      text-align: center;
-    }
-    .stat-label {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .stat-value {
-      display: block;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--gold);
-      line-height: 1.25;
-    }
-    @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: 1fr; gap: 8px; }
-      .stat-card {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 14px;
-        text-align: left;
-      }
-      .stat-label { margin-bottom: 0; font-size: 0.84rem; }
-      .stat-value { font-size: 1.05rem; }
-    }
   </style>
 </head>
 <body>
@@ -166,21 +129,6 @@
     </section>
 
     <div id="admin-panel" class="hidden">
-      <div id="admin-stats-grid" class="stats-grid" aria-label="Yönetici İstatistikleri">
-        <div class="card stat-card">
-          <span class="stat-label">Toplam Üretilen Video</span>
-          <strong id="stat-total-videos" class="stat-value">0</strong>
-        </div>
-        <div class="card stat-card">
-          <span class="stat-label">Toplam Kullanıcı</span>
-          <strong id="stat-total-users" class="stat-value">0</strong>
-        </div>
-        <div class="card stat-card">
-          <span class="stat-label">Kalan Toplam Hak</span>
-          <strong id="stat-total-remaining" class="stat-value">0</strong>
-        </div>
-      </div>
-
       <section class="card">
         <h2 class="card-title">Yeni Kullanıcı Üret</h2>
         <div class="form-row">
@@ -216,6 +164,21 @@
           <button type="button" id="btn-copy-created" class="btn btn-gold btn-sm">WhatsApp Davetini Kopyala</button>
         </div>
       </section>
+
+      <div id="admin-stats-grid" class="stats-grid" aria-label="Yönetici İstatistikleri">
+        <div class="card stat-card">
+          <span class="stat-label">Toplam Üretilen Video</span>
+          <strong id="stat-total-videos" class="stat-value">0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Kullanıcılar (Aktif/Toplam)</span>
+          <strong id="stat-total-users" class="stat-value">0 / 0</strong>
+        </div>
+        <div class="card stat-card">
+          <span class="stat-label">Toplam Kalan Hak</span>
+          <strong id="stat-total-remaining" class="stat-value">0</strong>
+        </div>
+      </div>
 
       <section class="card">
         <div class="list-toolbar">
