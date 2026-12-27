@@ -71,8 +71,8 @@ const state = {
   rightPreviewUrl: null,
   jobId: null,
   previewUrl: null,
-  mode: "klasik",
-  templateId: "klasik_no14",
+  mode: "akim",
+  templateId: "akim_ee",
   resultMode: null,
   downloadUrl: null,
   childCategory: "cocuk_erkek",
@@ -213,25 +213,97 @@ function getSelectedAkimTemplate() {
   return checked ? checked.value : "akim_ee";
 }
 
+function hideEl(el) {
+  if (!el) return;
+  el.classList.add("hidden");
+  el.style.display = "none";
+}
+
 function applyMode() {
-  const isAkim = state.mode === "akim";
+  state.mode = "akim";
+  state.templateId = "akim_ee";
 
-  modeButtons.forEach((btn) => {
-    const active = btn.dataset.mode === state.mode;
-    btn.classList.toggle("active", active);
-    btn.classList.toggle("btn-primary", active);
-    btn.classList.toggle("btn-secondary", !active);
-    btn.setAttribute("aria-pressed", String(active));
-  });
+  const modeSwitcher = document.getElementById("mode-switcher");
+  hideEl(modeSwitcher);
+  modeButtons.forEach(hideEl);
+  hideEl(akimTemplateCard);
+  hideEl(stepAudioCard);
+  uploadLabelHints.forEach(hideEl);
 
-  akimTemplateCard.classList.toggle("hidden", !isAkim);
-  stepAudioCard.classList.toggle("hidden", isAkim);
-  uploadLabelHints.forEach((el) => el.classList.toggle("hidden", isAkim));
+  const labels = TEMPLATE_LABELS.akim_ee;
+  if (labelLeft) labelLeft.textContent = labels[0];
+  if (labelRight) labelRight.textContent = labels[1];
+}
 
-  state.templateId = isAkim ? getSelectedAkimTemplate() : "klasik_no14";
-  const labels = TEMPLATE_LABELS[state.templateId] || TEMPLATE_LABELS.klasik_no14;
-  labelLeft.textContent = labels[0];
-  labelRight.textContent = labels[1];
+const LOADING_MESSAGES = [
+  "Fotoğraflar hazırlanıyor...",
+  "Yüzler yılbaşı gecesine uyarlanıyor...",
+  "Kapı zili çalınıyor...",
+  "Video birleştiriliyor, neredeyse hazır...",
+];
+const PROGRESS_TARGET = 92;
+const PROGRESS_DURATION_SEC = 110;
+const MESSAGE_INTERVAL_SEC = 16;
+
+const loadingTimer = { id: null, start: 0 };
+
+function pickEl(...ids) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el) return el;
+  }
+  return null;
+}
+
+function setProgressUI(pct, elapsedSec, messageIdx) {
+  const bar = pickEl("progress-bar", "progress-fill", "loading-progress-bar", "loading-bar");
+  const timeEl = pickEl("loading-timer", "loading-time", "progress-timer", "elapsed-timer");
+  const msgEl = pickEl("loading-message", "loading-status", "progress-message");
+  const pctEl = pickEl("progress-percent", "loading-percent");
+
+  if (bar) {
+    if (bar.tagName === "PROGRESS") bar.value = pct;
+    else bar.style.width = `${pct}%`;
+  }
+  if (pctEl) pctEl.textContent = `%${Math.round(pct)}`;
+  if (timeEl) {
+    const mm = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+    const ss = String(Math.floor(elapsedSec % 60)).padStart(2, "0");
+    timeEl.textContent = `${mm}:${ss} / ~02:00`;
+  }
+  if (msgEl && messageIdx !== null) msgEl.textContent = LOADING_MESSAGES[messageIdx];
+}
+
+function stopLoadingProgress() {
+  if (loadingTimer.id) {
+    clearInterval(loadingTimer.id);
+    loadingTimer.id = null;
+  }
+}
+
+function startLoadingProgress() {
+  stopLoadingProgress();
+  loadingTimer.start = Date.now();
+  setProgressUI(0, 0, 0);
+  loadingTimer.id = setInterval(() => {
+    const elapsed = (Date.now() - loadingTimer.start) / 1000;
+    const ratio = Math.min(elapsed / PROGRESS_DURATION_SEC, 1);
+    const pct = PROGRESS_TARGET * (1 - Math.pow(1 - ratio, 2));
+    const msgIdx = Math.min(Math.floor(elapsed / MESSAGE_INTERVAL_SEC), LOADING_MESSAGES.length - 1);
+    setProgressUI(pct, elapsed, msgIdx);
+  }, 500);
+}
+
+function finishLoadingProgress() {
+  stopLoadingProgress();
+  const elapsed = (Date.now() - loadingTimer.start) / 1000;
+  setProgressUI(100, elapsed, LOADING_MESSAGES.length - 1);
+  setTimeout(() => setProgressUI(0, 0, 0), 600);
+}
+
+function resetLoadingProgress() {
+  stopLoadingProgress();
+  setProgressUI(0, 0, 0);
 }
 
 function applyResultMode(mode) {
@@ -409,7 +481,8 @@ btnGenerate.addEventListener("click", async () => {
 
   syncPlayer.stop();
   btnGenerate.disabled = true;
-  setStatus("Fotoğraflar işleniyor... İlk çalıştırmada 20-40 saniye sürebilir.");
+  setStatus(LOADING_MESSAGES[0]);
+  startLoadingProgress();
 
   try {
     const [leftBlob, rightBlob] = await Promise.all([
@@ -417,7 +490,8 @@ btnGenerate.addEventListener("click", async () => {
       compressImageIfNeeded(state.rightFile),
     ]);
 
-    const data = await requestFaceSwap(leftBlob, rightBlob, state.auth, state.templateId);
+    const data = await requestFaceSwap(leftBlob, rightBlob, state.auth, "akim_ee");
+    finishLoadingProgress();
     state.jobId = data.job_id;
     state.previewUrl = data.preview_url;
     state.resultMode = data.mode === "raw_swap" ? "raw_swap" : "cctv_mix";
@@ -449,6 +523,7 @@ btnGenerate.addEventListener("click", async () => {
       setStatus("Önizleme hazır! Videoyu oynatabilir veya 0 kotayla sesi değiştirebilirsiniz.");
     }
   } catch (err) {
+    resetLoadingProgress();
     setStatus(err.message || "Video oluşturulurken bir hata oluştu.");
   } finally {
     btnGenerate.disabled = !state.auth || state.remaining <= 0;

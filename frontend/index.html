@@ -9,6 +9,28 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <div class="snow-fx" aria-hidden="true"><i class="snow-layer snow-s"></i><i class="snow-layer snow-m"></i><i class="snow-layer snow-l"></i></div>
+  <svg class="bg-silhouette bg-trees" viewBox="0 0 480 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="#e8f1ff">
+      <path d="M30 120 L30 104 L12 104 L30 80 L18 80 L38 54 L28 54 L46 26 L64 54 L54 54 L74 80 L62 80 L80 104 L62 104 L62 120Z"/>
+      <path d="M130 120 L130 108 L116 108 L134 86 L124 86 L142 62 L134 62 L150 36 L166 62 L158 62 L176 86 L166 86 L184 108 L170 108 L170 120Z"/>
+      <path d="M250 120 L250 106 L234 106 L252 82 L242 82 L260 58 L252 58 L268 30 L284 58 L276 58 L294 82 L284 82 L302 106 L286 106 L286 120Z"/>
+      <path d="M350 120 L350 108 L336 108 L354 86 L344 86 L362 60 L354 60 L370 34 L386 60 L378 60 L396 86 L386 86 L404 108 L390 108 L390 120Z"/>
+      <path d="M430 120 L430 104 L414 104 L432 80 L422 80 L440 54 L432 54 L448 28 L464 54 L456 54 L474 80 L464 80 L482 104 L466 104 L466 120Z"/>
+    </g>
+  </svg>
+  <svg class="bg-silhouette bg-sleigh" viewBox="0 0 200 80" aria-hidden="true">
+    <g fill="#ffe9c2">
+      <path d="M10 40 L22 28 L22 44 Z"/><path d="M24 30 L44 26 L48 32 L52 28 L54 36 L36 40 L28 38Z"/>
+      <path d="M70 50 Q70 30 92 30 L130 30 Q138 30 138 40 L138 52 L70 52Z"/>
+      <circle cx="104" cy="20" r="8"/><path d="M96 16 L104 2 L114 14Z"/><circle cx="104" cy="2" r="2.5"/>
+      <path d="M60 62 Q60 56 68 56 L150 56 Q160 56 156 64 Q150 66 140 62 L70 62Z"/>
+      <path d="M56 66 L160 66 L160 69 L56 69Z"/>
+      <path d="M54 56 Q48 58 50 66 L56 66 L56 60Z"/>
+      <rect x="60" y="44" width="60" height="1.5"/>
+    </g>
+  </svg>
+
   <main class="app">
     <header class="app-header">
       <svg class="icon-bell" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
@@ -22,12 +44,12 @@
       <button type="button" id="btn-logout" class="btn btn-ghost" style="width: auto; min-height: 36px; margin-top: 0; padding: 6px 14px; font-size: 0.85rem;">Çıkış</button>
     </div>
 
-    <div class="mode-tabs" id="mode-switcher" aria-label="Video modu" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+    <div class="mode-tabs hidden" hidden id="mode-switcher" aria-label="Video modu" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
       <button type="button" class="btn btn-primary active" data-mode="klasik" aria-pressed="true">🎄 Yılbaşı — No: 14</button>
       <button type="button" class="btn btn-secondary" data-mode="akim" aria-pressed="false">🔥 Viral Akım (Orijinal Ses)</button>
     </div>
 
-    <section class="card hidden" id="akim-template-card">
+    <section class="card hidden" hidden id="akim-template-card">
       <h2 class="card-title">Kalıp Seçimi (Karakter Uyumu)</h2>
       <div class="toggle-group" role="radiogroup" aria-label="Akım kalıbı" style="grid-template-columns:repeat(3,1fr);">
         <label class="toggle">
@@ -46,7 +68,7 @@
     </section>
 
     <section class="card" id="step-1">
-      <h2 class="card-title"><span class="step-badge">1</span>1. Adım: Çocuk Fotoğrafları</h2>
+      <h2 class="card-title"><span class="step-badge">1</span>Çocuk Fotoğrafları</h2>
 
       <div class="upload-grid">
         <label class="upload-box" for="input-left">
@@ -64,7 +86,7 @@
       </div>
     </section>
 
-    <section class="card" id="step-audio-card" style="margin-bottom:28px;">
+    <section class="card hidden" hidden id="step-audio-card" style="margin-bottom:28px;">
       <h2 class="card-title"><span class="step-badge">2</span>2. Adım: Çocuk Sesi Seçimi</h2>
       <p class="step-desc">Kaçarken duyulacak çocuk repliğinin ses tonunu seçin.</p>
 
@@ -85,6 +107,22 @@
         <button type="button" id="btn-generate" class="btn btn-primary">Videoyu Oluştur</button>
         <p id="status-box" class="status-box" role="status" aria-live="polite"></p>
       </div>
+    </section>
+
+    <section class="card loading-card hidden" id="loading-card" aria-live="polite">
+      <div class="loading-scene" aria-hidden="true">
+        <svg viewBox="0 0 240 110" width="100%" height="110">
+          <g class="ls-tree" fill="#22c55e"><path d="M40 100 L40 88 L22 88 L40 66 L30 66 L48 42 L40 42 L56 16 L72 42 L64 42 L82 66 L72 66 L90 88 L72 88 L72 100Z"/><circle cx="56" cy="14" r="4" fill="#fbbf24"/><circle cx="48" cy="58" r="2.5" fill="#ef4444"/><circle cx="64" cy="76" r="2.5" fill="#fbbf24"/></g>
+          <g class="ls-santa"><circle cx="160" cy="50" r="11" fill="#ffd9b0"/><path d="M148 46 Q160 18 172 46 Z" fill="#ef4444"/><circle cx="160" cy="26" r="4" fill="#fff"/><path d="M150 54 Q160 74 170 54 Q160 60 150 54Z" fill="#fff"/><path d="M146 62 Q160 56 174 62 L180 100 L140 100Z" fill="#dc2626"/><rect x="142" y="80" width="36" height="5" fill="#1a1205"/><rect x="156" y="79" width="8" height="7" fill="#fbbf24"/></g>
+          <rect x="0" y="100" width="240" height="10" rx="5" fill="#e8f1ff" opacity="0.85"/>
+        </svg>
+        <i class="lf lf1"></i><i class="lf lf2"></i><i class="lf lf3"></i><i class="lf lf4"></i><i class="lf lf5"></i><i class="lf lf6"></i>
+      </div>
+      <h2 class="card-title loading-title">Video oluşturuluyor — yaklaşık 2 dakika sürer</h2>
+      <div class="loading-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="progress-fill" class="loading-progress-fill"></div></div>
+      <p class="loading-time"><span id="elapsed-time">00:00</span> / ~02:00</p>
+      <p id="loading-message" class="loading-message"></p>
+      <p class="loading-warn">⚠️ Lütfen bu sayfayı kapatmayın ve ekranı kilitlemeyin.</p>
     </section>
 
     <section class="modal-overlay hidden" id="result-section" role="dialog" aria-modal="true" aria-labelledby="modal-title">

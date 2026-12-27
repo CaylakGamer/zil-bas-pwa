@@ -56,3 +56,5 @@
 - [x] Yılbaşı temalı saf CSS görsel makyaj (`.site-signature` dahil), Akım Modu pill kontrolleri ve yönetici paneli video/kullanıcı istatistik şeridi (`#admin-stats-grid`) tamamlandı.
 - [x] `backend_modal/face_swapper.py` güncellendi: çok-kareli referans (ilk 150 karede en iyi 8 kare ortalaması), `det_thresh=0.28`, `sim_threshold=0.18`, 10 karelik konum fallback, ROI flicker kurtarma ve teşhis sayaçları (`frames_with_2_faces`, `roi_recovered_left`, `roi_recovered_right`) eklendi.
 - [x] Frontend tek mod (`akim_ee` / `raw_swap`) olarak sadeleştirildi; mod/alt-şablon/ses seçicileri gizlendi, saf CSS çok katmanlı kar yağışı + inline SVG yılbaşı arka plan silüetleri ve ~2 dakikalık animasyonlu bekleme ekranı (ilerleme çubuğu, sayaç, dönen mesajlar, ekran kilitleme uyarısı) eklendi.
+ [x] template_akim_ek.mp4 şablonlu içeriklerde ön yüzdeki erkek modele saç geldiğinde yüzün tanınmasını engellediği için standart template_akim_cocuk.mp4 şablonu kullanılacak şekilde akım bölümü güncellendi tek seçeneğe indirildi.
+  [x] arayüzde görsel iyileştirmelerle kar efekti ayarlandı bekleem satırı güncellendir

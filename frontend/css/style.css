@@ -343,3 +343,69 @@ body.modal-open { overflow: hidden; }
     transition: none !important;
   }
 }
+
+
+/* ===== Kar yağışı (3 katman) ===== */
+.snow-fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.snow-layer { position: absolute; inset: 0; display: block; background-repeat: repeat; will-change: background-position; }
+.snow-s {
+  opacity: 0.7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 90px 120px, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 160px 60px, #fff 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 50px 180px, #fff 50%, transparent 100%);
+  background-size: 200px 200px;
+  animation: snow-fall-s 18s linear infinite;
+}
+.snow-m {
+  opacity: 0.85;
+  background-image:
+    radial-gradient(3px 3px at 40px 50px, #fff 55%, transparent 100%),
+    radial-gradient(3px 3px at 200px 190px, #fff 55%, transparent 100%),
+    radial-gradient(3px 3px at 120px 300px, #fff 55%, transparent 100%);
+  background-size: 300px 340px;
+  animation: snow-fall-m 11s linear infinite;
+}
+.snow-l {
+  opacity: 0.95;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+  background-image:
+    radial-gradient(5.5px 5.5px at 80px 80px, #fff 60%, transparent 100%),
+    radial-gradient(5px 5px at 330px 260px, #fff 60%, transparent 100%);
+  background-size: 420px 420px;
+  animation: snow-fall-l 7s linear infinite;
+}
+@keyframes snow-fall-s { to { background-position: 30px 200px; } }
+@keyframes snow-fall-m { to { background-position: -40px 340px; } }
+@keyframes snow-fall-l { to { background-position: 60px 420px; } }
+
+/* ===== Arka plan silüetleri ===== */
+.bg-silhouette { position: fixed; pointer-events: none; z-index: 0; }
+.bg-trees { left: 0; right: 0; bottom: 0; width: 100%; height: 22vh; min-height: 110px; max-height: 200px; opacity: 0.12; }
+.bg-sleigh { top: 54px; right: 3%; width: min(36vw, 190px); opacity: 0.1; animation: sleigh-float 7s ease-in-out infinite; }
+@keyframes sleigh-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(8px) rotate(2deg); } }
+
+/* ===== Bekleme kartı ===== */
+.loading-card { text-align: center; border-color: rgba(251, 191, 36, 0.45); }
+.loading-scene { position: relative; overflow: hidden; border-radius: 10px; margin: -4px -4px 10px; background: linear-gradient(180deg, rgba(15, 23, 42, 0.8), rgba(30, 41, 80, 0.5)); }
+.loading-scene svg { display: block; }
+.ls-tree { transform-box: fill-box; transform-origin: 50% 100%; animation: ls-sway 3.2s ease-in-out infinite; }
+.ls-santa { transform-box: fill-box; transform-origin: 50% 100%; animation: ls-sway 2.6s ease-in-out infinite reverse; }
+@keyframes ls-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.lf { position: absolute; top: -8px; width: 5px; height: 5px; border-radius: 50%; background: #fff; opacity: 0.9; animation: lf-fall 4.5s linear infinite; }
+.lf1 { left: 8%; animation-delay: 0s; } .lf2 { left: 24%; animation-delay: 1.2s; width: 4px; height: 4px; }
+.lf3 { left: 42%; animation-delay: 2.4s; } .lf4 { left: 60%; animation-delay: 0.6s; width: 4px; height: 4px; }
+.lf5 { left: 78%; animation-delay: 3.1s; } .lf6 { left: 92%; animation-delay: 1.8s; width: 6px; height: 6px; }
+@keyframes lf-fall { 0% { transform: translate(0, 0); } 50% { transform: translate(10px, 60px); } 100% { transform: translate(-6px, 125px); opacity: 0.2; } }
+.loading-title { margin: 4px 0 14px; font-size: 1.05rem; line-height: 1.35; }
+.loading-progress { height: 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); overflow: hidden; }
+.loading-progress-fill { width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #dc2626, #f59e0b, #22c55e); box-shadow: 0 0 10px rgba(251, 191, 36, 0.5); transition: width 0.5s ease; }
+.loading-time { margin: 10px 0 0; font-family: var(--mono); font-size: 1rem; color: var(--gold); }
+.loading-message { min-height: 2.6em; margin: 8px 0 0; font-size: 0.9rem; color: var(--muted); }
+.loading-warn { display: inline-block; margin: 10px 0 0; padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: #fff4d6; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(251, 191, 36, 0.7); animation: warn-pulse 2.4s ease-in-out infinite; }
+@keyframes warn-pulse { 0%, 100% { box-shadow: 0 0 0 rgba(251, 191, 36, 0); } 50% { box-shadow: 0 0 14px rgba(251, 191, 36, 0.4); } }
+@media (max-width: 390px) { .loading-title { font-size: 0.95rem; } .loading-warn { font-size: 0.78rem; padding: 7px 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer, .bg-sleigh, .ls-tree, .ls-santa, .lf, .loading-warn { animation: none !important; }
+}
