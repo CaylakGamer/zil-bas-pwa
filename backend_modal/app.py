@@ -1,3 +1,5 @@
+import hmac
+import os
 import uuid
 from pathlib import Path
 import modal
@@ -5,9 +7,15 @@ import modal
 APP_NAME = "zil-bas-backend"
 VOLUME_NAME = "zil-bas-vol"
 VOLUME_MOUNT = "/vol"
+ALLOWED_ORIGINS = [
+    "https://zil-bas-pwa.vercel.app",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+]
 
 app = modal.App(APP_NAME)
 vol = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
+admin_secret = modal.Secret.from_name("zil-bas-admin-secret")
 
 gpu_image = (
     modal.Image.from_registry(
@@ -30,6 +38,7 @@ cpu_image = (
     .apt_install("ffmpeg", "fonts-dejavu-core")
     .pip_install("fastapi[standard]", "python-multipart")
     .add_local_file("backend_modal/video_mixer.py", "/root/video_mixer.py")
+    .add_local_file("backend_modal/auth_store.py", "/root/auth_store.py")
 )
 
 
@@ -63,27 +72,124 @@ def run_face_swap_job(job_id: str, left_img_bytes: bytes, right_img_bytes: bytes
     cpu=2,
     timeout=180,
     volumes={VOLUME_MOUNT: vol},
+    secrets=[admin_secret],
 )
 @modal.asgi_app()
 def web_app():
-    from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+    from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import FileResponse
+    from pydantic import BaseModel
+    from auth_store import (
+        consume_quota,
+        create_user,
+        delete_user,
+        list_users,
+        update_user,
+        verify_user,
+    )
     from video_mixer import mix_final_video
 
     api = FastAPI(title="Zil Bas PWA Backend")
     api.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=ALLOWED_ORIGINS,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
     pool_dir = Path(VOLUME_MOUNT) / "assets" / "audio_pool"
 
+    def require_admin(x_admin_key: str | None) -> None:
+        expected = os.environ.get("ADMIN_KEY", "")
+        if not expected or not x_admin_key or not hmac.compare_digest(x_admin_key, expected):
+            raise HTTPException(401, "Yonetici sifresi hatali.")
+
+    def require_user(x_username: str | None, x_password: str | None) -> dict:
+        if not x_username or not x_password:
+            raise HTTPException(401, "Giris yapmaniz gerekiyor.")
+        vol.reload()
+        user = verify_user(x_username, x_password)
+        if not user:
+            raise HTTPException(401, "Kullanici adi veya sifre hatali.")
+        return user
+
+    class CreateUserReq(BaseModel):
+        quota: int = 3
+        note: str = ""
+
+    class UpdateUserReq(BaseModel):
+        quota: int | None = None
+        active: bool | None = None
+        note: str | None = None
+
     @api.get("/health")
     def health():
         return {"status": "ok"}
+
+    @api.post("/auth/login")
+    def auth_login(
+        x_username: str | None = Header(default=None),
+        x_password: str | None = Header(default=None),
+    ):
+        user = require_user(x_username, x_password)
+        remaining = max(0, int(user["quota"]) - int(user["used"]))
+        return {
+            "username": user["username"],
+            "quota": user["quota"],
+            "used": user["used"],
+            "remaining": remaining,
+            "note": user.get("note", ""),
+        }
+
+    @api.get("/admin/users")
+    def admin_list_users(x_admin_key: str | None = Header(default=None)):
+        require_admin(x_admin_key)
+        vol.reload()
+        return {"users": list_users()}
+
+    @api.post("/admin/users")
+    def admin_create_user(
+        payload: CreateUserReq,
+        x_admin_key: str | None = Header(default=None),
+    ):
+        require_admin(x_admin_key)
+        vol.reload()
+        user = create_user(quota=payload.quota, note=payload.note)
+        vol.commit()
+        return {"user": user}
+
+    @api.patch("/admin/users/{username}")
+    def admin_update_user(
+        username: str,
+        payload: UpdateUserReq,
+        x_admin_key: str | None = Header(default=None),
+    ):
+        require_admin(x_admin_key)
+        vol.reload()
+        user = update_user(
+            username,
+            quota=payload.quota,
+            active=payload.active,
+            note=payload.note,
+        )
+        if not user:
+            raise HTTPException(404, "Kullanici bulunamadi.")
+        vol.commit()
+        return {"user": user}
+
+    @api.delete("/admin/users/{username}")
+    def admin_delete_user(
+        username: str,
+        x_admin_key: str | None = Header(default=None),
+    ):
+        require_admin(x_admin_key)
+        vol.reload()
+        ok = delete_user(username)
+        if not ok:
+            raise HTTPException(404, "Kullanici bulunamadi.")
+        vol.commit()
+        return {"deleted": username}
 
     @api.get("/audio-list")
     def audio_list():
@@ -107,7 +213,13 @@ def web_app():
     async def swap_endpoint(
         left_photo: UploadFile = File(...),
         right_photo: UploadFile = File(...),
+        x_username: str | None = Header(default=None),
+        x_password: str | None = Header(default=None),
     ):
+        user = require_user(x_username, x_password)
+        if int(user["used"]) >= int(user["quota"]):
+            raise HTTPException(403, "Video uretim hakkiniz doldu.")
+
         left_bytes = await left_photo.read()
         right_bytes = await right_photo.read()
         if not left_bytes or not right_bytes:
@@ -119,7 +231,19 @@ def web_app():
         except Exception as exc:
             raise HTTPException(422, f"Face Swap hatasi: {exc}")
 
-        return {"job_id": job_id, "preview_url": f"/preview/{job_id}", "stats": stats}
+        vol.reload()
+        updated = consume_quota(user["username"])
+        vol.commit()
+        remaining = max(0, int(updated["quota"]) - int(updated["used"]))
+
+        return {
+            "job_id": job_id,
+            "preview_url": f"/preview/{job_id}",
+            "stats": stats,
+            "quota": updated["quota"],
+            "used": updated["used"],
+            "remaining": remaining,
+        }
 
     @api.get("/preview/{job_id}")
     def preview_video(job_id: str):
@@ -135,7 +259,10 @@ def web_app():
         child_category: str = Form(...),
         child_audio: str = Form(...),
         host_audio: str = Form("ev_erkek_01.mp3"),
+        x_username: str | None = Header(default=None),
+        x_password: str | None = Header(default=None),
     ):
+        require_user(x_username, x_password)
         if child_category not in {"cocuk_erkek", "cocuk_kiz"}:
             raise HTTPException(400, "Gecersiz cocuk ses kategorisi.")
 
