@@ -1,35 +1,38 @@
 # AGENTS.md — Zil Basma (No: 14) İnteraktif Video PWA
 
 ## 1. Proje Özeti ve Sürüm 1 Kısıtları
-- **Amaç:** 2 çocuğun fotoğrafıyla nostaljik Türk apartmanı (No: 14) yılbaşı gecesi "zil çalıp kaçma" CCTV videosu üreten mobil öncelikli PWA.
+- **Amaç:** 2 çocuğun fotoğrafıyla nostaljik Türk apartmanı (No: 14) yılbaşı gecesi "zil çalıp kaçma" CCTV/POV videosu üreten mobil öncelikli PWA.
 - **Kişi Sayısı:** Sürüm 1'de sabit **2 çocuk** (Erkek/Kız seçimi) + **1 erkek ev sahibi** (kadın ev sahibi Sürüm 1 dışı).
-- **0-Kota Önizleme:** Modal.com T4 GPU'da Face Swap yalnızca 1 kez yapılır. "Sesi Değiştir" özelliği tarayıcıda (`<video>` + `<audio>`) `assets/audio_pool/` MP3'lerini GPU'ya gitmeden çalar. Son indirmede FFmpeg ile ses + CCTV HUD gömülür.
+- **0-Kota Önizleme:** Modal.com T4 GPU'da Face Swap yalnızca 1 kez yapılır. "Sesi Değiştir" özelliği tarayıcıda (`<video>` + `<audio>`) `assets/audio_pool/` MP3'lerini GPU'ya gitmeden çalar. Son indirmede CPU konteynerinde FFmpeg ile ses + CCTV HUD gömülür.
 
 ## 2. Teknik Standartlar ve Kilitli Sabitler
 - **Video Formatı:** `720x1280` (9:16), `30 fps`, `libx264`, `-pix_fmt yuv420p`, `-movflags +faststart`, `aac 128k`.
-- **Sahne Geçişi (`CAM-01` → `CAM-02`):** `00:03.514` sn.
-- **Orijinal Ses Kesim Anı:** `00:04.346` sn (100 ms yumuşak geçişle `0.0`).
-- **Ses Filtresi:** Bandpass (`highpass=f=300, lowpass=f=3400`) + `acompressor` + `loudnorm=I=-16:TP=-1.5:LRA=11`.
-- **Veo Referans Kesim Süreleri (`scripts/split_diyalog.py`):**
-  - `ev_sahibi_01.mp3`: `0.00` → `3.91` sn
-  - `erkek_cevap_01.mp3`: `3.91` → `7.30` sn
-  - `kiz_cevap_01.mp3`: `7.40` → son (`atrim` + `asetpts=PTS-STARTPTS` ile örnek bazlı kesildi)
+- **Master Şablon Süresi (`template_master.mp4`):** `10.230` sn (`Sahne 1`: `0.000` → `3.514` sn, `Sahne 2`: `3.514` → `10.230` sn).
+- **Sahne Geçişi ve HUD Kapanışı:** `00:03.514` sn (`CAM-01 [DURBUN]` CCTV HUD yalnızca `t < 3.514` aralığında aktif; Sahne 2 kapı açılışı POV'da HUD tamamen kapalı).
+- **Orijinal Ses Kısılma Anı:** `00:03.300` sn (`100 ms` yumuşak geçişle `0.85` → `0.08`).
+- **Diyalog Zamanlaması (Doğrulandı):**
+  - Ev sahibi sesi (`ev_erkek_01.mp3`): `3300 ms` (`03.300` sn)
+  - Çocuk sesi (`kiz_01..03.mp3` / `erkek_01..03.mp3`): `6800 ms` (`06.800` sn)
+- **Ses Filtresi:** `scripts/process_audio_pool.py` ile havuz dosyalarına tek seferlik Bandpass (`highpass=f=300, lowpass=f=3400`) + `acompressor` + `loudnorm=I=-16:TP=-1.5:LRA=11` uygulandı (sunucu miksajında çift filtre uygulanmaz, yalnızca `amix` + son `loudnorm` yapılır).
+- **Canlı Backend URL (Modal.com):** `https://sinangemini--zil-bas-backend-web-app.us-east.modal.run`
+- **Modal Volume (`zil-bas-vol`):** `/assets/template_master.mp4`, `/assets/audio_pool/`, `/models/inswapper_128.onnx`, `/models/models/buffalo_l/`.
 
 ## 3. Klasör Haritası
-- `assets/raw/` — Ham sahneler (Git dışı)
+- `assets/raw/` — Ham sahneler (`sahne1_durbun.mp4`, `sahne2_kapi_pov.mp4`) (Git dışı)
 - `assets/templates/` — `template_master.mp4` ve yerel test çıktıları (Git dışı)
-- `assets/audio_diyalog/` — Varsayılan 3 doğal diyalog MP3'ü / klonlama referansları (Git dışı)
-- `assets/audio_pool/` — Rastgele ses havuzu: `cocuk_erkek/` (8), `cocuk_kiz/` (8), `ev_sahibi/` (4) (Git dışı)
-- `scripts/` — `merge_template.py` (CCTV + ses miksaj), `extract_veo_audio.py`, `split_diyalog.py` (örnek bazlı kesici)
-- `backend_modal/` — Modal.com T4 GPU Face Swap & FFmpeg mixer (Sıradaki)
+- `assets/audio_pool/` — İşlenmiş rastgele ses havuzu: `cocuk_erkek/` (3), `cocuk_kiz/` (3), `ev_sahibi/` (1) — toplam 7 MP3 (Git dışı)
+- `assets/audio_pool_raw_backup/` — Ham ses yedekleri (Git dışı)
+- `scripts/` — `process_audio_pool.py` (toplu CCTV ses filtresi), `merge_template.py` (yerel referans), `extract_veo_audio.py`, `split_diyalog.py`
+- `backend_modal/` — `app.py` (T4 `/swap` + CPU FastAPI `/health`, `/audio-list`, `/audio`, `/preview`, `/render`), `face_swapper.py`, `video_mixer.py`, `requirements.txt`
 - `frontend/` — Vercel üzerinde çalışacak Vanilla JS PWA (Sıradaki)
 
 ## 4. Denenen Yöntemler ve Alınan Dersler (Tekrarlama!)
-- **Gemini Native TTS (`gemini-2.5-flash-preview-tts`):** `v1beta` ile test edildi; yetişkin formant yapısı nedeniyle çocuk sesleri yapay kaldı (FFmpeg `asetrate` pitch shift de doğal sonuç vermedi). **Elendi.**
+- **Gemini Native TTS (`gemini-2.5-flash-preview-tts`):** Yetişkin formant yapısı nedeniyle çocuk sesleri yapay kaldı (FFmpeg pitch shift de doğal sonuç vermedi). **Elendi.**
 - **ElevenLabs:** Doğal Türkçe çocuk sesi bulunamadı. **Elendi.**
-- **Veo Audio Harvesting:** Ses doğallığı çok yüksek, ancak günlük kota/limit 23 klip için yetersiz. Sadece **3 ana referans diyalog** elde edilmek için kullanıldı ve başarıyla ayrıştırıldı.
-- **FFmpeg Kesim Sapması:** MP3'te `-ss`/`-to` + `loudnorm` birlikte kullanıldığında zaman sapması oluyor; kesim mutlaka `atrim` + `asetpts=PTS-STARTPTS` filtresiyle `loudnorm` öncesinde yapılmalı.
-- **Kesinleşen Ses Stratejisi:** Kalan 20 havuz klibi, `assets/audio_diyalog/` içindeki 3 doğal Veo referans sesi kullanılarak **`fish.audio` (Voice Cloning)** üzerinden üretilecek.
+- **Eski Veo Referans Kesimleri:** Tam kesilmediği için iptal edildi (`assets/audio_diyalog/` devre dışı). Yerine yılbaşı temalı sadeleştirilmiş **7 dosyalık ses havuzu** (`3 kız / 3 erkek / 1 erkek ev sahibi`) hazırlanıp `scripts/process_audio_pool.py` ile işlendi.
+- **FFmpeg Kesim Sapması:** MP3/MP4 kesimlerinde zaman sapmasını önlemek için `trim`/`atrim` + `setpts`/`asetpts=PTS-STARTPTS` kullanılmalı.
+- **Sahne 2 Yan Profil / Sırtı Dönük Sorunu:** Eski merdiven CCTV açısında `inswapper_128` yan profil ve arkası dönük karelerde yüz atladı. Sahne 2, kapı açılışı + üstten ev sahibi POV açısına (`sahne2_kapi_pov.mp4`) geçirildi; ev sahibi kadraj dışında kaldığı için yanlış yüz eşleşmesi sıfırlandı (`309` karede `201` sol / `198` sağ yüz eşleşmesi doğrulandı).
+- **Modal.com Build ve GPU Notları:** `add_python="3.11"` imajında `insightface` derlemesi `clang++` aradığı için `.apt_install(..., "g++")` + `.env({"CC": "gcc", "CXX": "g++"})` ile çözüldü (`34.68 sn` build). `inswapper_128.onnx` otomatik inmediği için Modal Volume `/models/` altına yüklendi. T4 GPU için ödeme yöntemi + `$0.02` Spend Limit tanımlandı.
 
 ## 5. Zorunlu Çalışma ve Git Kuralları
 1. Her görev başında `git pull` çek; bitiminde `AGENTS.md` ilerleme kaydını güncelleyip `git push` yap.
@@ -38,10 +41,8 @@
 4. Bir ajan hatayı 2 denemede çözemezse durdur ve hatayı sohbete getir.
 
 ## 6. Yapılanlar ve İlerleme Kaydı
-- [x] `template_master.mp4` (720x1280, 30fps, `00:03.514` kesimli) oluşturuldu.
-- [x] `scripts/merge_template.py` ile CCTV HUD (`CAM-01/02`, yanıp sönen `REC`, canlı sayaç) ve `00:04.346` ses kesimli miksaj doğrulandı.
 - [x] Kök dosyalar (`.gitignore`, `.antigravityignore`, `AGENTS.md`, `GEMINI.md`) ve GitHub reposu kuruldu.
-- [x] Veo pilot kaydından 3 doğal referans diyalog (`ev_sahibi_01.mp3`, `erkek_cevap_01.mp3`, `kiz_cevap_01.mp3`) `scripts/split_diyalog.py` (`atrim`) ile hatasız ayrıldı.
-- [ ] **YARINKİ 1. ADIM:** `fish.audio` üzerinden 3 referans sesi klonlayıp 20 havuz klibini (`8 kız`, `8 erkek`, `4 erkek ev sahibi`) `assets/audio_pool/` altına kaydetmek.
-- [ ] **YARINKİ 2. ADIM:** `backend_modal/` (Modal.com T4 GPU Face Swap + FFmpeg mixer) kurulumu.
-- [ ] **YARINKİ 3. ADIM:** `frontend/` (Vercel PWA + 0-kota ses önizleme) kurulumu.
+- [x] Yeni `template_master.mp4` (`720x1280`, `30fps`, `10.230 sn`, Sahne 1 Dürbün + Sahne 2 Kapı Açılışı POV, `00:03.514` geçişli) oluşturuldu.
+- [x] 7 dosyalık ses havuzu (`3 kız`, `3 erkek`, `1 erkek ev sahibi`) `scripts/process_audio_pool.py` ile CCTV filtresinden geçirildi ve `3300 ms` / `6800 ms` zamanlaması çevrimdışı doğrulandı.
+- [x] `backend_modal/` (Modal Volume `zil-bas-vol`, T4 GPU `face_swapper.py`, CPU FFmpeg `video_mixer.py`, FastAPI `app.py`) canlıya alındı (`/health` ve `/audio-list` doğrulandı).
+- [ ] **SIRADAKİ ADIM:** `frontend/` (Vercel Vanilla JS PWA + 0-kota `<video>`/`<audio>` senkron önizleme ve indirme) kurulumu.
